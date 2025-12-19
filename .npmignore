@@ -1,0 +1,27 @@
+# Test files
+src/test/
+src/**/*.test.tsx
+src/**/*.test.ts
+src/**/*.spec.tsx
+src/**/*.spec.ts
+src/setup.ts
+
+# Config files
+vitest.config.ts
+vitest-env.d.ts
+tsconfig.ide.json
+.storybook/
+storybook-static/
+
+# Story files
+src/story/
+src/**/*.stories.tsx
+src/**/*.stories.ts
+
+# Dev files
+*.log
+.DS_Store
+node_modules/
+coverage/
+.vscode/
+.idea/

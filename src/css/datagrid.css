@@ -1,0 +1,293 @@
+/* DataGrid Component Styles */
+
+/*
+  New design based on the provided image.
+  This removes many of the old overrides and simplifies the styling
+  to match the clean, modern look.
+*/
+
+.ag-theme-alpine {
+  --ag-font-family: 'Inter', sans-serif;
+  --ag-font-size: var(--datagrid-font-size);
+  
+  /* Colors */
+  --ag-background-color: var(--color-white); /* White background for the grid */
+  --ag-foreground-color: var(--color-gray-900); /* Dark text for readability */
+  --ag-secondary-foreground-color: var(--color-gray-500); /* Lighter text for sub-text */
+  --ag-header-background-color: var(--color-white); /* White header background */
+  --ag-header-foreground-color: var(--color-gray-900); /* Dark header text */
+  --ag-row-hover-color: var(--color-gray-100); /* Very light gray for row hover */
+  --ag-selected-row-background-color: var(--color-blue-100); /* Light blue for selected rows */
+  --ag-odd-row-background-color: var(--color-white); /* Ensure odd rows are white */
+  
+  /* Borders */
+  --ag-border-color: transparent; /* Remove all default borders */
+  --ag-row-border-color: var(--color-gray-200); /* Light gray for horizontal row borders */
+  --ag-header-cell-border: var(--sidebar-border-width) solid var(--color-gray-200);
+
+  /* Spacing */
+  --ag-header-height: var(--datagrid-header-height);
+  --ag-row-height: var(--datagrid-row-height); /* Increased row height for more space and multi-line content */
+  --ag-cell-horizontal-padding: var(--datagrid-cell-padding);
+  --ag-header-horizontal-padding: var(--datagrid-cell-padding);
+}
+
+/* Remove grid border */
+.ag-theme-alpine {
+  border: none !important;
+  border-radius: 0;
+}
+
+.ag-theme-alpine .ag-root-wrapper {
+  border: none !important;
+  border-radius: 0;
+}
+
+/* Header Styles */
+.ag-theme-alpine .ag-header {
+  border-top: var(--ag-header-cell-border);
+  border-bottom: var(--ag-header-cell-border);
+}
+
+.ag-theme-alpine .ag-header-row {
+  border-bottom: none;
+}
+
+.ag-theme-alpine .ag-header-cell {
+  font-weight: 600;
+  color: var(--ag-header-foreground-color);
+  border-right: none !important; /* No vertical borders in header */
+}
+
+.ag-theme-alpine .ag-header-cell::after,
+.ag-theme-alpine .ag-header-cell::before {
+  display: none !important; /* Remove AG Grid's default border elements */
+}
+
+/* Row Styles */
+.ag-theme-alpine .ag-row {
+  border-bottom: 1px solid var(--ag-row-border-color);
+  transition: background-color 0.15s ease-in-out;
+  background-color: var(--ag-background-color); /* Ensure all rows are white */
+  cursor: pointer;
+}
+
+.ag-theme-alpine .ag-row-odd {
+  background-color: var(--ag-odd-row-background-color) !important; /* Override AG Grid's default zebra striping */
+}
+
+.ag-theme-alpine .ag-row:last-child {
+  border-bottom: none;
+}
+
+/* Cell Styles */
+.ag-theme-alpine .ag-cell {
+  display: flex;
+  align-items: center; /* Vertically center cell content */
+  line-height: 1.5;
+  border-right: none !important; /* No vertical borders in rows */
+  font-size: var(--datagrid-font-size); /* Slightly smaller font for row values */
+  min-width: 0; /* Allow flex items to shrink below their content size */
+}
+
+.ag-theme-alpine .ag-cell-wrapper {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  min-width: 0; /* Allow flex items to shrink below their content size */
+  width: 100%; /* Take full width of cell */
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Remove cell focus outline to match the clean design */
+.ag-theme-alpine .ag-cell-focus {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Pagination styles */
+.ag-theme-alpine .ag-paging-panel {
+  border-top: var(--sidebar-border-width) solid var(--ag-row-border-color);
+  padding: var(--datagrid-pagination-padding);
+  height: auto;
+  display: flex;
+  justify-content: flex-start; /* Align buttons to the left */
+  align-items: center;
+  position: relative;
+  font-size: var(--datagrid-pagination-font-size);
+  color: var(--color-gray-500); /* text-gray-500 */
+}
+
+/* Right part: "Showing 1-10 of 55 agents" */
+.ag-theme-alpine .ag-paging-page-summary-panel {
+  position: absolute;
+  right: var(--padding-lg);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.ag-theme-alpine .ag-paging-row-summary-panel::after {
+  content: ' agents';
+}
+
+/* Hide elements */
+.ag-theme-alpine .ag-paging-page-summary-panel > span:not(:first-of-type), /* hides "of total" */
+.ag-theme-alpine .ag-paging-button[aria-label="First"],
+.ag-theme-alpine .ag-paging-button[aria-label="Last"],
+.ag-theme-alpine .ag-paging-description { /* hides "Page 1 of 5" */
+  display: none;
+}
+
+/* General pagination button styling */
+.ag-theme-alpine .ag-paging-button {
+  border: var(--sidebar-border-width) solid transparent;
+  background-color: transparent;
+  color: var(--color-gray-700); /* text-gray-700 */
+  border-radius: var(--datagrid-button-radius);
+  padding: var(--datagrid-button-padding);
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+  font-weight: 500;
+  line-height: 1.5; /* better vertical alignment */
+  margin: 0 var(--datagrid-button-gap); /* space between buttons */
+}
+
+.ag-theme-alpine .ag-paging-button:hover:not(:disabled) {
+  background-color: var(--color-gray-100); /* gray-100 */
+}
+
+.ag-theme-alpine .ag-paging-button:disabled {
+  color: var(--color-gray-300); /* gray-300 */
+  cursor: not-allowed;
+}
+
+/* Active page button style */
+.ag-theme-alpine .ag-paging-button.ag-current-page {
+  background-color: var(--color-gray-100); /* gray-100 */
+  border-color: var(--color-gray-200); /* gray-200 */
+}
+
+/* Previous/Next button specific styles */
+.ag-theme-alpine .ag-paging-button[aria-label="Previous"],
+.ag-theme-alpine .ag-paging-button[aria-label="Next"] {
+  padding: var(--datagrid-button-padding-compact);
+}
+
+.ag-theme-alpine .ag-paging-button .ag-icon {
+  display: none; /* Hide default icons */
+}
+
+/* Add text content to Previous/Next buttons */
+.ag-theme-alpine .ag-paging-button[aria-label="Previous"]::before {
+  content: '< Previous';
+  font-size: var(--datagrid-pagination-font-size);
+}
+
+.ag-theme-alpine .ag-paging-button[aria-label="Next"]::after {
+  content: 'Next >';
+  font-size: var(--datagrid-pagination-font-size);
+}
+
+/* Hide AG Grid's header menu button (keep sort indicators visible) */
+.ag-theme-alpine .ag-header-cell-menu-button {
+  display: none !important;
+}
+
+/* Search and Filter bar styling */
+.ag-theme-alpine + div {
+  padding: var(--datagrid-actions-menu-padding);
+  background-color: var(--color-white);
+}
+
+/* Actions Menu */
+.data-grid-actions-menu {
+    background-color: var(--color-white) !important;
+    border: var(--sidebar-border-width) solid var(--color-gray-200) !important;
+    border-radius: var(--datagrid-border-radius) !important;
+    box-shadow: var(--shadow-md) !important;
+}
+
+/* This is a very simplified version. Depending on the custom cell renderers, 
+   more specific styles for badges, user profiles, etc. might be needed.
+   This provides the basic layout from the image. */
+   
+/* Prevent flicker during initial loading */
+.ag-theme-alpine[data-loading="true"] .ag-root-wrapper,
+.ag-theme-alpine[data-initializing="true"] .ag-root-wrapper {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease-in, visibility 0.2s ease-in;
+}
+
+.ag-theme-alpine[data-loading="false"][data-initializing="false"] .ag-root-wrapper {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s ease-in, visibility 0.3s ease-in;
+}
+
+/* Ensure grid container is stable during initialization */
+.ag-theme-alpine [data-testid="ag-grid-react-container"] {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Smooth loading overlay transition */
+.ag-theme-alpine [data-testid="loading"] {
+  transition: opacity 0.2s ease-in-out;
+}
+
+/* Highlight for rows with missing mandatory fields */
+.ag-theme-alpine .ag-row.row-missing-mandatory {
+  background-color: var(--mandatory-field-bg-color, #ffebee) !important; /* Light background with customizable color */
+}
+
+.ag-theme-alpine .ag-row.row-missing-mandatory:hover {
+  background-color: var(--mandatory-field-hover-color, #ffcdd2) !important; /* Slightly darker on hover */
+}
+
+.ag-theme-alpine .ag-row.row-focused {
+  outline: 1px solid var(--row-focus-border-color) !important;
+  outline-offset: -2px;
+  background-color: transparent !important;
+}
+
+.ag-theme-alpine .ag-row-odd.row-missing-mandatory {
+  background-color: var(--mandatory-field-bg-color, #ffebee) !important; /* Override odd row background */
+}
+
+/* Highlight for rows with true values in highlight column */
+.ag-theme-alpine .ag-row.row-highlight-column {
+  background-color: var(--highlight-column-bg-color, #ffebee) !important; /* Light background with customizable color */
+}
+
+.ag-theme-alpine .ag-row.row-highlight-column:hover {
+  background-color: var(--highlight-column-hover-color, #ffcdd2) !important; /* Slightly darker on hover */
+}
+
+.ag-theme-alpine .ag-row-odd.row-highlight-column {
+  background-color: var(--highlight-column-bg-color, #ffebee) !important; /* Override odd row background */
+}
+
+/* Warning and Checkbox column styles - remove borders */
+.ag-theme-alpine .warning-column-no-border,
+.ag-theme-alpine .checkbox-column-no-border {
+  border-right: none !important;
+  border-left: none !important;
+}
+
+.ag-theme-alpine .warning-column-no-border .ag-cell,
+.ag-theme-alpine .checkbox-column-no-border .ag-cell {
+  border-right: none !important;
+  border-left: none !important;
+  padding: 0 !important;
+}
+
+.ag-theme-alpine .warning-column-no-border .ag-header-cell,
+.ag-theme-alpine .checkbox-column-no-border .ag-header-cell {
+  border-right: none !important;
+  border-left: none !important;
+}
+   

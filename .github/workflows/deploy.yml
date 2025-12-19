@@ -1,0 +1,240 @@
+name: Deploy to AWS CodeArtifact
+
+# Trigger the workflow on pull request merges to the main branch
+on:
+  pull_request:
+    branches: [main]
+    types: [closed]
+
+# Set environment variables for the workflow
+env:
+  NODE_VERSION: '24.5.0'
+  NPM_VERSION: '11.5.1'
+  # AWS CodeArtifact configuration
+  AWS_REGION: 'us-east-1'
+  AWS_ROLE_ARN: 'arn:aws:iam::910020091862:role/git-access-role'
+  CODEARTIFACT_DOMAIN: 'pieq'
+  CODEARTIFACT_DOMAIN_OWNER: '910020091862'
+  CODEARTIFACT_REPOSITORY: 'pieq-artifact-react'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # Only run this job if the pull request was merged (not just closed)
+    if: github.event.pull_request.merged == true
+    # Required permissions for OIDC token generation and AWS role assumption
+    permissions:
+      id-token: write
+      contents: read
+    
+    steps:
+      # Step 1: Log deployment information
+      - name: Log merge deployment
+        run: |
+          echo "🚀 Starting deployment after PR #${{ github.event.pull_request.number }} was merged into main"
+          echo "📋 PR Title: ${{ github.event.pull_request.title }}"
+          echo "👤 Merged by: ${{ github.event.pull_request.merged_by.login }}"
+
+      # Step 2: Check out the repository code
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          # Fetch full history for proper versioning
+          fetch-depth: 0
+
+      # Step 3: Set up Node.js and npm environment
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          # Cache disabled due to missing package-lock.json
+          # To enable caching: add package-lock.json and uncomment the next line
+          # cache: 'npm'
+
+      # Step 4: Install specific npm version
+      - name: Install npm version
+        run: |
+          echo "📦 Installing npm version ${{ env.NPM_VERSION }}..."
+          npm install -g npm@${{ env.NPM_VERSION }}
+          echo "✅ npm version: $(npm --version)"
+
+      # Step 5: Install project dependencies
+      - name: Install dependencies
+        run: |
+          echo "📥 Installing project dependencies..."
+          # Use npm install instead of npm ci since there's no package-lock.json
+          npm install
+          # Install peer dependencies for building
+          npm install react@^19.1.0 react-dom@^19.1.0
+          echo "✅ Dependencies installed successfully"
+
+      # Step 6: Run tests to ensure code quality
+      - name: Run tests
+        run: npm run test:run
+
+      # Step 7: Build the TypeScript project
+      - name: Build project
+        run: npm run build
+
+      # Step 8: Configure AWS credentials using IAM role (OIDC)
+      # NOTE: This requires AWS OIDC identity provider to be configured in your AWS account
+      # with GitHub as the identity provider and the IAM role to trust GitHub Actions
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          # Use role-based authentication (more secure than access keys)
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          role-session-name: GitHubActions-CodeArtifactDeploy
+          aws-region: ${{ env.AWS_REGION }}
+          # Session duration (1 hour should be sufficient for deployment)
+          role-duration-seconds: 3600
+
+      # Step 9: Verify AWS credentials
+      - name: Verify AWS identity
+        run: |
+          echo "🔍 Verifying AWS identity..."
+          aws sts get-caller-identity
+          echo "✅ AWS credentials configured successfully"
+
+      # Step 10: Get AWS CodeArtifact authorization token
+      - name: Get CodeArtifact token
+        id: codeartifact-token
+        run: |
+          # Get authorization token for CodeArtifact
+          TOKEN=$(aws codeartifact get-authorization-token \
+            --domain ${{ env.CODEARTIFACT_DOMAIN }} \
+            --domain-owner ${{ env.CODEARTIFACT_DOMAIN_OWNER }} \
+            --query authorizationToken \
+            --output text)
+          echo "token=$TOKEN" >> $GITHUB_OUTPUT
+          echo "✅ Successfully retrieved CodeArtifact authorization token"
+
+      # Step 11: Configure npm to use AWS CodeArtifact registry
+      - name: Configure npm for CodeArtifact
+        run: |
+          # Get the CodeArtifact repository endpoint
+          REPO_URL=$(aws codeartifact get-repository-endpoint \
+            --domain ${{ env.CODEARTIFACT_DOMAIN }} \
+            --domain-owner ${{ env.CODEARTIFACT_DOMAIN_OWNER }} \
+            --repository ${{ env.CODEARTIFACT_REPOSITORY }} \
+            --format npm \
+            --query repositoryEndpoint \
+            --output text)
+          
+          # Configure npm registry and authentication
+          echo "//$(echo $REPO_URL | sed 's|https://||'):_authToken=${{ steps.codeartifact-token.outputs.token }}" > ~/.npmrc
+          echo "@pieq-insurance:registry=$REPO_URL" >> ~/.npmrc
+          echo "registry=$REPO_URL" >> ~/.npmrc
+          
+          echo "✅ Configured npm to use CodeArtifact registry: $REPO_URL"
+
+      # Step 12: Auto-increment version to avoid conflicts
+      - name: Auto-increment version
+        run: |
+          echo "🔢 Current version: $(npm pkg get version)"
+          # Increment patch version (1.0.0 -> 1.0.1)
+          npm version patch --no-git-tag-version
+          echo "🆕 New version: $(npm pkg get version)"
+
+      # Step 13: Verify package.json is ready for publishing
+      - name: Verify package configuration
+        run: |
+          echo "📦 Package details:"
+          npm pack --dry-run
+          echo "✅ Package verification complete"
+
+      # Step 14: Publish package to AWS CodeArtifact
+      - name: Publish to CodeArtifact
+        run: |
+          echo "🚀 Publishing package to AWS CodeArtifact..."
+          
+          # Publish the package
+          npm publish --access public
+          
+          echo "✅ Successfully published $(npm pkg get name) version $(npm pkg get version) to CodeArtifact"
+
+      # Step 15: Clean up sensitive information
+      - name: Cleanup
+        if: always()
+        run: |
+          # Remove .npmrc to avoid leaving credentials in logs
+          rm -f ~/.npmrc
+          echo "🧹 Cleanup completed"
+
+      # Step 16: Post-deployment verification (optional)
+      - name: Verify deployment
+        run: |
+          echo "🔍 Verifying package was published successfully..."
+          
+          # First, let's see all packages without any filtering for debugging
+          echo "📋 Raw package list for debugging..."
+          aws codeartifact list-packages \
+            --domain ${{ env.CODEARTIFACT_DOMAIN }} \
+            --domain-owner ${{ env.CODEARTIFACT_DOMAIN_OWNER }} \
+            --repository ${{ env.CODEARTIFACT_REPOSITORY }} \
+            --format npm \
+            --output json | head -50
+          
+          # List packages using correct field structure
+          echo "📋 Listing all packages in CodeArtifact repository..."
+          aws codeartifact list-packages \
+            --domain ${{ env.CODEARTIFACT_DOMAIN }} \
+            --domain-owner ${{ env.CODEARTIFACT_DOMAIN_OWNER }} \
+            --repository ${{ env.CODEARTIFACT_REPOSITORY }} \
+            --format npm \
+            --query 'packages[].{Namespace:namespace,Package:package,Format:format}' \
+            --output table
+          
+          # Search for our specific package using correct field names
+          echo "🔍 Searching for our package: namespace='pieq-insurance', package='storybook-components'..."
+          
+          PACKAGE_EXISTS=$(aws codeartifact list-packages \
+            --domain ${{ env.CODEARTIFACT_DOMAIN }} \
+            --domain-owner ${{ env.CODEARTIFACT_DOMAIN_OWNER }} \
+            --repository ${{ env.CODEARTIFACT_REPOSITORY }} \
+            --format npm \
+            --query 'packages[?namespace==`pieq-insurance` && package==`storybook-components`]' \
+            --output json)
+          
+          echo "Package search result: $PACKAGE_EXISTS"
+          
+          # Check if we found our package
+          if [ "$PACKAGE_EXISTS" != "[]" ] && [ -n "$PACKAGE_EXISTS" ]; then
+            echo "✅ Package @pieq-insurance/storybook-components found in CodeArtifact!"
+            
+            # Get detailed package information
+            echo "📦 Getting detailed package information..."
+            PACKAGE_INFO=$(aws codeartifact describe-package \
+              --domain ${{ env.CODEARTIFACT_DOMAIN }} \
+              --domain-owner ${{ env.CODEARTIFACT_DOMAIN_OWNER }} \
+              --repository ${{ env.CODEARTIFACT_REPOSITORY }} \
+              --format npm \
+              --namespace pieq-insurance \
+              --package storybook-components \
+              --output json 2>/dev/null || echo "Could not get detailed package info")
+            
+            if [ "$PACKAGE_INFO" != "Could not get detailed package info" ]; then
+              # Extract and display version information
+              LATEST_VERSION=$(echo "$PACKAGE_INFO" | jq -r '.package.latestVersion.version // "unknown"')
+              echo "📦 Latest version: $LATEST_VERSION"
+              
+              # List all available versions
+              echo "📋 Available versions:"
+              aws codeartifact list-package-versions \
+                --domain ${{ env.CODEARTIFACT_DOMAIN }} \
+                --domain-owner ${{ env.CODEARTIFACT_DOMAIN_OWNER }} \
+                --repository ${{ env.CODEARTIFACT_REPOSITORY }} \
+                --format npm \
+                --namespace pieq-insurance \
+                --package storybook-components \
+                --query 'versions[].{Version:version,Status:status}' \
+                --output table
+            else
+              echo "⚠️  Could not retrieve detailed package information"
+            fi
+          else
+            echo "❌ Package @pieq-insurance/storybook-components not found in CodeArtifact"
+            echo "⚠️  This is unexpected since the publish step completed successfully"
+          fi
+          
+          echo "✅ Deployment verification completed"

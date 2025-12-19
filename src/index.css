@@ -1,0 +1,823 @@
+@import "tailwindcss";
+@import "./css/datagrid.css";
+
+/* Enforce Inter font family globally */
+* {
+  font-family: 'Inter', sans-serif !important;
+}
+
+:root {
+  /* Non-color variables remain here - spacing, typography, dimensions, etc. */
+
+  /* Dimensions - Used */
+  --dropdown-min-width-default: 200px;
+  --dropdown-min-width-compact: 180px;
+  --dropdown-min-width-icons: 220px;
+  
+  /* Border Radius - Used (consolidated with line 194-199) */
+  --radius-sm: 0.25rem; /* rounded-sm */
+  --radius-md: 0.375rem; /* rounded-md */
+  --radius-lg: 0.5rem; /* rounded-lg - matches Card component */
+  --radius-xl: 0.75rem; /* rounded-xl */
+  --radius-full: 9999px; /* rounded-full */
+  
+  /* Spacing - Used (consolidated) */
+  --spacing-xs: 0.25rem; /* gap-1 */
+  --spacing-sm: 0.5rem; /* gap-2 */
+  --spacing-md: 1rem; /* gap-4 */
+  --spacing-lg: 1.5rem; /* gap-6 */
+  --spacing-xl: 2rem; /* gap-8 - for section spacing */
+  --padding-xs: 0.5rem; /* px-2 */
+  --padding-sm: 0.75rem; /* px-3 */
+  --padding-md: 1rem; /* px-4 */
+  --padding-lg: 1.5rem; /* px-6 */
+  --padding-icon: 2.5rem; /* pl-10/pr-10 for icon spacing */
+
+  /* Z-Index - Used */
+  --z-dropdown: 9999;
+  --z-modal: 10000;
+  --z-header: 100;
+
+  /* Transitions - Used */
+  --transition-fast: 150ms;
+  --transition-normal: 200ms;
+  --transition-slow: 300ms;
+  --transition-slower: 400ms;
+
+  /* Opacity - Used */
+  --opacity-disabled: 0.5;
+  --opacity-hover: 0.1;
+  --opacity-active: 0.2;
+
+  /* Typography Sizes - Used (consolidated) */
+  --text-xs: 0.75rem; /* text-xs */
+  --text-sm: 0.875rem; /* text-sm */
+  --text-base: 1rem; /* text-base */
+  --text-lg: 1.125rem; /* text-lg */
+  --text-xl: 1.25rem; /* text-xl */
+  --text-2xl: 1.5rem; /* text-2xl */
+
+  /* Component Heights - Used */
+  --height-sm: 2.25rem; /* h-9 */
+  --height-md: 2.5rem; /* h-10 */
+  --height-lg: 3rem; /* h-12 */
+  --height-dropdown: 2.5rem; /* h-10 */
+  --height-dropdown-compact: 2rem; /* h-8 */
+  --max-height-dropdown: 12rem; /* max-h-48 */
+  --date-input-max-length: 10; /* maxLength for date input */
+  --label-height: 1.5rem; /* h-6 */
+  --label-margin-bottom: 0.5rem; /* mb-2 */
+  --error-margin-top: 0.25rem; /* mt-1 */
+
+  /* Icon Sizes - Used */
+  --icon-size-xs: 0.75rem; /* w-3 h-3 */
+  --icon-size-sm: 1rem; /* w-4 h-4 */
+  --icon-size-md: 1.25rem; /* w-5 h-5 */
+  --icon-size-lg: 1.5rem; /* w-6 h-6 */
+
+  /* Layout Specific Sizes - Used */
+  --width-logo: 10rem; /* w-40 */
+  --width-logo-md: 12.5rem; /* w-50 */
+  --width-sidebar: 16rem; /* w-64 - increased from 12rem */
+  --width-sidebar-mobile: 16rem; /* w-64 for mobile */
+  --width-sidebar-tablet: 18rem; /* w-72 for tablet */
+  --width-divider: 1px; /* w-px */
+  --height-icon-sm: 1.75rem; /* h-7 */
+  --height-icon-md: 3rem; /* h-12 */
+  --height-icon-lg: 1.25rem; /* h-5 */
+  --height-icon-xl: 1.5rem; /* h-6 */
+  --height-divider: 1.5rem; /* h-6 */
+  --max-width-container: 80rem; /* max-w-7xl */
+  --max-width-form: 28rem; /* max-w-md */
+  --max-width-modal-sm: min(28rem, 95vw); /* max-w-md with responsive constraint */
+  --max-width-modal-md: min(32rem, 95vw); /* max-w-lg with responsive constraint */
+  --max-width-modal-lg: min(42rem, 95vw); /* max-w-2xl with responsive constraint */
+  --max-width-modal-xl: min(56rem, 95vw); /* max-w-4xl with responsive constraint */
+  --max-width-modal-2xl: min(80rem, 95vw); /* max-w-7xl with responsive constraint */
+  --padding-mobile-menu: 2.5rem; /* px-10 */
+  --padding-section: 1rem; /* px-4 */
+  --padding-section-sm: 1.5rem; /* px-6 */
+  --padding-section-lg: 2rem; /* px-8 */
+  --padding-section-none: 0; /* px-0 */
+  --padding-vertical-xs: 0.25rem; /* py-1 */
+  --padding-vertical-sm: 0.5rem; /* py-2 */
+  --padding-vertical-md: 1rem; /* py-4 */
+  --padding-vertical-lg: 2rem; /* py-8 */
+  --padding-vertical-xl: 5rem; /* py-20 */
+  --padding-bottom-lg: 4rem; /* pb-16 */
+  --padding-top-md: 2rem; /* pt-8 */
+  --margin-bottom-sm: 0.5rem; /* mb-2 */
+  --margin-bottom-md: 1rem; /* mb-4 */
+  --margin-bottom-lg: 1.5rem; /* mb-6 */
+  --gap-horizontal-sm: 0.75rem; /* gap-x-3 */
+  --gap-horizontal-md: 2rem; /* gap-x-8 */
+  --gap-vertical-xs: 0.25rem; /* gap-y-1 */
+  --text-size-nav: 0.875rem; /* text-sm/6 */
+  --padding-right-sm: 0.75rem; /* pr-3 */
+  --padding-left-xs: 0.5rem; /* pl-2 */
+
+  /* Header Specific Variables */
+  --header-height: 4rem; /* h-16 */
+  --header-padding-x: 0.75rem; /* px-3 */
+  --header-padding-y: 0.75rem; /* py-3 */
+  --header-padding-x-sm: 1rem; /* px-4 */
+  --header-padding-y-sm: 1rem; /* py-4 */
+  --header-padding-x-md: 1.5rem; /* px-6 */
+  --header-padding-y-md: 1rem; /* py-4 */
+  --header-gap: 0.5rem; /* gap-2 */
+  --header-gap-sm: 0.75rem; /* gap-3 */
+  --header-gap-md: 1rem; /* gap-4 */
+  --header-z-index: 40; /* z-40 */
+
+  /* Sidebar Specific Variables */
+  --sidebar-padding: 1rem; /* p-4 */
+  --sidebar-padding-sm: 1.5rem; /* p-6 */
+  --sidebar-gap: 0.5rem; /* gap-2 */
+  --sidebar-gap-sm: 0.75rem; /* gap-3 */
+  --sidebar-z-index: 50; /* z-50 */
+  --sidebar-overlay-z-index: 40; /* z-40 */
+  --sidebar-header-height: 68px; /* h-[68px] */
+  --sidebar-header-top: 19px; /* top-[26px] */
+  --sidebar-width-collapsed: 4rem; /* w-16 */
+  --sidebar-width-expanded: 16rem; /* w-64 */
+  --sidebar-nav-item-size: 2.3rem; /* w-10 h-10 */
+  --sidebar-nav-icon-size: 1.09rem; /* w-5 h-5 */
+  --sidebar-nav-chevron-size: 1rem; /* w-4 h-4 */
+  --sidebar-nav-indicator-width: 0.25rem; /* w-1 */
+  --sidebar-logo-size: 2rem; /* h-8 w-8 */
+  --sidebar-hamburger-size: 1.3rem; /* h-6 w-6 */
+  --sidebar-bell-icon-size: 18px; /* size={18} */
+  --sidebar-notification-badge-size: 1rem; /* h-4 w-4 */
+  --sidebar-avatar-size: 2rem; /* h-8 w-8 */
+  --sidebar-nav-gap: 0.75rem; /* gap-3 or 0.75rem */
+  --sidebar-border-width: 1px; /* 1px */
+
+  /* Mobile Specific Variables */
+  --mobile-menu-button-size: 1.25rem; /* w-5 h-5 */
+  --mobile-menu-button-padding: 0.25rem; /* p-1 */
+  --mobile-menu-button-z-index: 50; /* z-50 */
+
+  /* Notification Badge Variables */
+  --notification-badge-size: 1rem; /* w-4 h-4 */
+  --notification-badge-size-sm: 1.25rem; /* w-5 h-5 */
+  --notification-badge-bg: #ef4444; /* bg-red-500 */
+  --notification-badge-text: #ffffff; /* text-white */
+  --notification-badge-count: 3; /* default notification count */
+
+  /* User Profile Variables */
+  --user-avatar-size: 2rem; /* w-8 h-8 */
+  --user-avatar-size-sm: 2.5rem; /* w-10 h-10 */
+  --user-avatar-size-lg: 3rem; /* w-12 h-12 */
+  --user-avatar-bg: #f97316; /* bg-orange-500 */
+
+  /* Profile Dropdown Variables */
+  --profile-dropdown-width: 20rem; /* w-80 */
+  --profile-dropdown-z-index: 50; /* z-50 */
+  --profile-dropdown-gap: 0.5rem; /* gap-2 */
+  
+  /* DataGrid Variables */
+  --datagrid-font-size: 14px;
+  --datagrid-header-height: 56px;
+  --datagrid-row-height: 60px;
+  --datagrid-cell-padding: 8px;
+  --datagrid-pagination-padding: 16px 24px;
+  --datagrid-pagination-font-size: 14px;
+  --datagrid-button-padding: 6px 12px;
+  --datagrid-button-padding-compact: 6px;
+  --datagrid-button-gap: 4px;
+  --datagrid-button-radius: 6px;
+  --datagrid-scrollbar-width: 4px;
+  --datagrid-scrollbar-thumb-radius: 10px;
+  --datagrid-actions-menu-padding: 16px;
+  --datagrid-border-radius: 8px;
+
+
+  /* Shadow Variables */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05); /* shadow-sm */
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); /* shadow-md */
+
+  /* Color Variables for Layout */
+  --color-gray-100: #f3f4f6; /* bg-gray-100 */
+  --color-gray-200: #e5e7eb; /* border-gray-200 */
+  --color-gray-300: #d1d5db; /* bg-gray-300, text-gray-300 */
+  --color-gray-500: #6b7280; /* text-gray-500 */
+  --color-gray-600: #4b5563; /* text-gray-600 */
+  --color-gray-700: #374151; /* text-gray-700 */
+  --color-gray-900: #111827; /* text-gray-900 */
+  --color-white: #ffffff; /* bg-white, text-white */
+  --color-orange-500: oklch(0.705 0.213 47.604); /* bg-orange-500 */
+  --color-red-500: #ef4444; /* bg-red-500 */
+  --color-red-600: #dc2626; /* text-red-600 */
+  --color-green-500: #10b981; /* bg-green-500 */
+  --color-blue-100: #dbeafe; /* bg-blue-100 */
+  --color-blue-600: #2563eb; /* text-blue-600 */
+
+  /* Overlay Colors - Used */
+  --overlay-light: rgba(0, 0, 0, 0.1);
+  --overlay-medium: rgba(0, 0, 0, 0.2);
+  --overlay-dark: rgba(0, 0, 0, 0.3);
+
+  /* Chart Colors - Used */
+  --chart-line-fallback: #8884d8;
+  --chart-text-secondary: #666;
+  --chart-grid-stroke: #dddddd;
+  --chart-bar-fallback: #BFDBFE;
+
+  /* ProgressBar Colors - Used */
+  --progress-bar-bg: #e5e7eb; /* bg-gray-200 */
+  --progress-bar-default: #3b82f6; /* Default blue */
+  --progress-bar-badge-default: #6b7280; /* Default badge gray */
+  --progress-bar-status-below-par: #ef4444; /* Red */
+  --progress-bar-status-par: #f59e0b; /* Orange */
+  --progress-bar-status-above-par: #10b981; /* Green */
+}
+
+/* Orange Theme (Default) */
+[data-theme="orange"] {
+  /* Brand Colors - Used */
+  --primary: oklch(0.705 0.213 47.604);
+  --primary-hover: #d65a00;
+  --primary-active: #cc4f00;
+
+  /* Input Colors - Used */
+  --input-bg: transparent;
+  --input-border: #808080;
+
+  /* Text Colors - Used */
+  --text-primary: #0a0a0a;
+  --text-secondary: #717182;
+  --text-placeholder: #7a7a8c;
+  --text-disabled: #717182;
+
+  /* State Colors - Used */
+  --error: #d4183d;
+  --error-fallback: #dc2626; /* red-600 as fallback */
+  --error-text: #d4183d; /* Red color specifically for error text messages */
+  --error-text-fallback: #dc2626; /* red-600 as fallback for error text */
+  --success: #10b981;
+  --warning: #f59e0b; /* amber-500 */
+  --info: #3b82f6; /* blue-500 */
+  
+  /* Focus Colors - Used */
+  --border-focus: var(--primary); /* Use primary color for focus border */
+  --shadow-focus: rgba(249, 115, 22, 0.5); /* Orange shadow */
+  --shadow-error: rgba(220, 38, 127, 0.5); /* red-200/50 equivalent */
+  --shadow-success: rgba(16, 185, 129, 0.5); /* green-200/50 equivalent */
+
+  /* Background Colors - Used */
+  --bg-primary: #ffffff;
+  --accent: #fff3f0;
+  --bg-hover: var(--accent);
+  --border-light: rgba(0, 0, 0, 0.1);
+  --dropdown-option-hover: var(--accent); /* light orange */
+  --dropdown-button-hover: var(--accent);
+  
+  /* Avatar Colors - Used */
+  --avatar-bg: var(--primary);
+  --avatar-text: #ffffff;
+}
+
+/* Black Theme */
+[data-theme="black"] {
+  /* Brand Colors - Used */
+  --primary: #000000;
+  --primary-hover: #333333;
+  --primary-active: #1a1a1a;
+
+  /* Input Colors - Used */
+  --input-bg: transparent;
+  --input-border: #808080;
+
+  /* Text Colors - Used */
+  --text-primary: #0a0a0a;
+  --text-secondary: #717182;
+  --text-placeholder: #7a7a8c;
+  --text-disabled: #717182;
+
+  /* State Colors - Used */
+  --error: #d4183d;
+  --error-fallback: #dc2626; /* red-600 as fallback */
+  --error-text: #d4183d; /* Red color specifically for error text messages */
+  --error-text-fallback: #dc2626; /* red-600 as fallback for error text */
+  --success: #10b981;
+  --warning: #f59e0b; /* amber-500 */
+  --info: #3b82f6; /* blue-500 */
+  
+  /* Focus Colors - Used */
+  --border-focus: #6b7280; /* dark grey for focus border (not black) */
+  --shadow-focus: rgba(156, 163, 175, 0.5); /* gray-200/50 equivalent */
+  --shadow-error: rgba(220, 38, 127, 0.5); /* red-200/50 equivalent */
+  --shadow-success: rgba(16, 185, 129, 0.5); /* green-200/50 equivalent */
+
+  /* Background Colors - Used */
+  --bg-primary: #ffffff;
+  --bg-hover: #f5f5f5;
+  --border-light: rgba(0, 0, 0, 0.1);
+  --dropdown-option-hover: #f3f4f6; /* grey */
+  --dropdown-button-hover: #f3f4f6;
+  
+  /* Avatar Colors - Used */
+  --avatar-bg: #d1d5db; /* gray-300 */
+  --avatar-text: #374151; /* gray-700 */
+  
+  /* Outline Button Border - Used */
+  --outline-border: #d1d5db; /* gray-300 for outline buttons in black theme */
+}
+
+/* Purple Theme */
+[data-theme="purple"] {
+  /* Brand Colors - Used */
+  --primary: #5F22D9;
+  --primary-hover: #2C016D;
+  --primary-active: #1A0141;
+
+  /* Input Colors - Used */
+  --input-bg: transparent;
+  --input-border: #808080;
+
+  /* Text Colors - Used */
+  --text-primary: #0a0a0a;
+  --text-secondary: #717182;
+  --text-placeholder: #7a7a8c;
+  --text-disabled: #717182;
+
+  /* State Colors - Used */
+  --error: #d4183d;
+  --error-fallback: #dc2626; /* red-600 as fallback */
+  --error-text: #d4183d; /* Red color specifically for error text messages */
+  --error-text-fallback: #dc2626; /* red-600 as fallback for error text */
+  --success: #10b981;
+  --warning: #f59e0b; /* amber-500 */
+  --info: #3b82f6; /* blue-500 */
+  
+  /* Focus Colors - Used */
+  --border-focus: var(--primary); /* Use primary color for focus border */
+  --shadow-focus: rgba(95, 34, 217, 0.5); /* Purple shadow */
+  --shadow-error: rgba(220, 38, 127, 0.5); /* red-200/50 equivalent */
+  --shadow-success: rgba(16, 185, 129, 0.5); /* green-200/50 equivalent */
+
+  /* Background Colors - Used */
+  --bg-primary: #ffffff;
+  --bg-hover: #ede9fe;
+  --border-light: rgba(0, 0, 0, 0.1);
+  --dropdown-option-hover: #ede9fe; /* light purple */
+  --dropdown-button-hover: #ede9fe;
+  
+  /* Avatar Colors - Used */
+  --avatar-bg: var(--primary);
+  --avatar-text: #ffffff;
+}
+/* Calendar overrides for react-calendar to match requirements */
+.app-calendar {
+  /* Use CSS variables with fallbacks */
+  --calendar-bg: var(--bg-primary, #ffffff);
+  --calendar-border: var(--calendar-border, #808080);
+  --calendar-border-width: var(--calendar-border-width, 1px);
+  --calendar-text: var(--text-primary, #0a0a0a);
+  --calendar-muted: var(--text-secondary, #717182);
+  --calendar-accent: var(--primary, #e06500); /* selected background (kept constant) */
+  --calendar-hover: var(--bg-hover, #fef7f2); /* dynamic via prop */
+
+  background: transparent; /* let wrapper define the chrome */
+  border: none !important; /* Ensure outer wrapper owns the border */
+  border-radius: 0; /* wrapper handles rounding */
+  box-shadow: none !important; /* wrapper owns shadow */
+  color: var(--calendar-text);
+  overflow: hidden;
+}
+
+/* Remove any default borders inside the calendar */
+.app-calendar,
+.app-calendar .react-calendar,
+.app-calendar button,
+.app-calendar .react-calendar__navigation,
+.app-calendar .react-calendar__tile {
+  border: none !important;
+  outline: none;
+}
+
+/* Safety: remove borders if react-date-picker wrapper is used anywhere */
+.react-date-picker__calendar,
+.react-date-picker__calendar .react-calendar {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent;
+}
+
+/* Wrapper enabling dynamic shadow override */
+.app-calendar-wrapper {
+  box-shadow: var(
+    --calendar-shadow,
+    0 12px 24px rgba(0, 0, 0, 0.18)
+  );
+  border-radius: var(--radius-xl, 0.75rem);
+  background: var(--calendar-bg);
+  border: none; /* No border - soft shadow edges */
+  overflow: hidden;
+}
+
+.app-calendar .react-calendar__navigation button {
+  color: var(--calendar-text);
+}
+
+/* Remove weekend red coloring */
+.app-calendar .react-calendar__month-view__days__day--weekend {
+  color: var(--calendar-text);
+}
+
+.app-calendar .react-calendar__tile--now {
+  background: var(--calendar-hover);
+}
+
+.app-calendar .react-calendar__tile--active {
+  background: var(--calendar-accent);
+  color: var(--color-white, #ffffff);
+}
+
+/* Non-selected hover/focus should match dropdown hover */
+.app-calendar .react-calendar__tile:enabled:hover:not(.react-calendar__tile--active),
+.app-calendar .react-calendar__tile:enabled:focus:not(.react-calendar__tile--active) {
+  background: var(--calendar-hover);
+  color: var(--calendar-text);
+}
+
+/* Month/Year/Decade navigation hover should match the same hover color */
+.app-calendar .react-calendar__navigation button:hover,
+.app-calendar .react-calendar__navigation button:focus,
+.app-calendar .react-calendar__navigation button:enabled:hover,
+.app-calendar .react-calendar__navigation button:enabled:focus,
+.app-calendar .react-calendar__navigation button:enabled:active {
+  background: var(--calendar-hover);
+}
+
+/* Month/Year grid tiles (when in those views) */
+.app-calendar .react-calendar__year-view__months__month:enabled:hover,
+.app-calendar .react-calendar__year-view__months__month:enabled:focus,
+.app-calendar .react-calendar__decade-view__years__year:enabled:hover,
+.app-calendar .react-calendar__decade-view__years__year:enabled:focus,
+.app-calendar .react-calendar__century-view__decades__decade:enabled:hover,
+.app-calendar .react-calendar__century-view__decades__decade:enabled:focus {
+  background: var(--calendar-hover);
+}
+
+/* Apply same hover to active press states and general tiles */
+.app-calendar .react-calendar__tile:enabled:active {
+  background: var(--calendar-hover);
+}
+
+/* Action buttons under calendar */
+.calendar-actions {
+  background: var(--calendar-bg, #ffffff) !important;
+  border-top: none; /* remove dividing line */
+  margin: 0; /* ensure inside wrapper */
+}
+
+.calendar-action-btn {
+  color: var(--text-primary, #0a0a0a);
+  background: var(--calendar-bg, #ffffff);
+  padding: var(--padding-xs, 0.5rem) var(--padding-sm, 0.75rem);
+  border-radius: var(--radius-md, 0.375rem);
+  border: none;
+  outline: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.calendar-action-btn:hover,
+.calendar-action-btn:focus,
+.calendar-action-btn:active {
+  background: var(--calendar-hover, var(--bg-hover, #fef7f2)) !important;
+}
+
+/* Calendar sizes */
+.app-calendar-size-sm { font-size: 0.85rem; }
+.app-calendar-size-md { font-size: 1rem; }
+.app-calendar-size-lg { font-size: 1.125rem; }
+
+/* Custom utilities */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* Internet Explorer 10+ */
+  scrollbar-width: none;     /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;             /* Safari and Chrome */
+}
+
+/* Apply custom scrollbar to the html element */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-gray-300, #d1d5db) transparent;
+}
+
+html::-webkit-scrollbar {
+  width: var(--datagrid-scrollbar-width, 4px);
+  height: var(--datagrid-scrollbar-width, 4px);
+}
+
+html::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb {
+  background-color: var(--color-gray-300, #d1d5db);
+  border-radius: var(--datagrid-scrollbar-thumb-radius, 10px);
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-gray-500, #6b7280);
+}
+
+
+/* Custom scrollbar styles */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-gray-300, #d1d5db) transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: var(--datagrid-scrollbar-width, 4px);
+  height: var(--datagrid-scrollbar-width, 4px);
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--color-gray-300, #d1d5db);
+  border-radius: var(--datagrid-scrollbar-thumb-radius, 10px);
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-gray-500, #6b7280);
+}
+
+/* Ensure scrollbars don't create background space in dropdowns and containers */
+.custom-scrollbar::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Prevent scrollbar from creating white space on hover */
+*::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent !important;
+}
+
+
+/* PrimeTabView Size Styles */
+.prime-tab-view-sm .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  padding: 0.5rem 0.75rem;
+  font-size: var(--text-sm, 0.875rem);
+}
+
+.prime-tab-view-md .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  padding: 1rem;
+  font-size: var(--text-base, 1rem);
+}
+
+.prime-tab-view-lg .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  padding: 1.25rem 1.5rem;
+  font-size: var(--text-lg, 1.125rem);
+}
+
+/* Adjust icon sizes for different tab sizes */
+.prime-tab-view-sm .p-tabview .p-tabview-nav li .p-tabview-nav-link .p-tabview-nav-icon {
+  font-size: 0.875rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-right: 0.5rem;
+}
+
+.prime-tab-view-md .p-tabview .p-tabview-nav li .p-tabview-nav-link .p-tabview-nav-icon {
+  font-size: 1rem;
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.5rem;
+}
+
+.prime-tab-view-lg .p-tabview .p-tabview-nav li .p-tabview-nav-link .p-tabview-nav-icon {
+  font-size: 1.125rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-right: 0.75rem;
+}
+
+/* Spacing between icon and text for all icon types (including React components) */
+.prime-tab-view .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.prime-tab-view-sm .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  gap: 0.5rem;
+}
+
+.prime-tab-view-md .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  gap: 0.5rem;
+}
+
+.prime-tab-view-lg .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  gap: 0.75rem;
+}
+
+/* Ensure left icon has spacing */
+.prime-tab-view .p-tabview .p-tabview-nav li .p-tabview-nav-link .p-tabview-nav-icon:first-child,
+.prime-tab-view .p-tabview .p-tabview-nav li .p-tabview-nav-link > svg:first-child,
+.prime-tab-view .p-tabview .p-tabview-nav li .p-tabview-nav-link > i:first-child {
+  margin-right: 0.5rem;
+}
+
+.prime-tab-view-lg .p-tabview .p-tabview-nav li .p-tabview-nav-link .p-tabview-nav-icon:first-child,
+.prime-tab-view-lg .p-tabview .p-tabview-nav li .p-tabview-nav-link > svg:first-child,
+.prime-tab-view-lg .p-tabview .p-tabview-nav li .p-tabview-nav-link > i:first-child {
+  margin-right: 0.75rem;
+}
+
+
+
+/* PrimeTabView Variant Styles */
+/* Default variant hover styles */
+.prime-tab-view .p-tabview .p-tabview-nav li:not(.p-highlight):not(.p-disabled):hover .p-tabview-nav-link {
+  border-bottom: 3px solid rgba(249, 115, 22, 0.6);
+}
+
+/* Default variant hover styles - Black theme */
+[data-theme="black"] .prime-tab-view .p-tabview .p-tabview-nav li:not(.p-highlight):not(.p-disabled):hover .p-tabview-nav-link {
+  border-bottom: 3px solid rgba(0, 0, 0, 0.6);
+}
+
+/* Default variant hover styles - Purple theme */
+[data-theme="purple"] .prime-tab-view .p-tabview .p-tabview-nav li:not(.p-highlight):not(.p-disabled):hover .p-tabview-nav-link {
+  border-bottom-color: rgba(95, 34, 217, 0.6);
+  /* color: #5F22D9; */
+}
+
+/* Default variant selected state */
+.prime-tab-view .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  border-bottom: 3px solid #f97316;
+}
+
+/* Default variant selected state - Black theme */
+[data-theme="black"] .prime-tab-view .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  border-bottom: 3px solid #000000;
+}
+
+/* Default variant selected state - Purple theme */
+[data-theme="purple"] .prime-tab-view .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  border-bottom-color: #5F22D9;
+  color: #5F22D9;
+}
+
+.prime-tab-view-bordered .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  border: 1px solid rgba(222, 226, 230, 0.8);
+  border-bottom: none;
+  border-radius: var(--radius-md, 0.375rem) var(--radius-md, 0.375rem) 0 0;
+  margin: 0 0.25rem -2px 0;
+}
+
+.prime-tab-view-bordered .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  border-color: #f97316;
+  border-bottom-color: transparent;
+  border-width: 3px;
+}
+
+/* Bordered variant selected state - Black theme */
+[data-theme="black"] .prime-tab-view-bordered .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  border-color: #000000;
+  color: #000000;
+}
+
+/* Bordered variant selected state - Purple theme */
+[data-theme="purple"] .prime-tab-view-bordered .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  border-color: #5F22D9;
+  color: #5F22D9;
+}
+
+.prime-tab-view-bordered .p-tabview .p-tabview-nav li:not(.p-highlight):not(.p-disabled):hover .p-tabview-nav-link {
+  border-bottom: 3px solid rgba(249, 115, 22, 0.6);
+}
+
+/* Bordered variant hover styles - Black theme */
+[data-theme="black"] .prime-tab-view-bordered .p-tabview .p-tabview-nav li:not(.p-highlight):not(.p-disabled):hover .p-tabview-nav-link {
+  border-color: rgba(0, 0, 0, 0.6);
+  color: #000000;
+}
+
+/* Bordered variant hover styles - Purple theme */
+[data-theme="purple"] .prime-tab-view-bordered .p-tabview .p-tabview-nav li:not(.p-highlight):not(.p-disabled):hover .p-tabview-nav-link {
+  border-color: rgba(95, 34, 217, 0.6);
+  color: #5F22D9;
+}
+
+.prime-tab-view-pills .p-tabview .p-tabview-nav {
+  border: none;
+  background: transparent;
+}
+
+.prime-tab-view-pills .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  border: none;
+  border-radius: var(--radius-full, 9999px);
+  background: transparent;
+  margin: 0 0.25rem;
+  padding: 0.5rem 1rem;
+}
+
+.prime-tab-view-pills .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  background: #f97316;
+  color: var(--color-white, #ffffff);
+  border: 2px solid #f97316;
+}
+
+/* Pills variant selected state - Black theme */
+[data-theme="black"] .prime-tab-view-pills .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  background: #000000;
+  border: 2px solid #000000;
+}
+
+/* Pills variant selected state - Purple theme */
+[data-theme="purple"] .prime-tab-view-pills .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  background: #5F22D9;
+  border: 2px solid #5F22D9;
+}
+
+.prime-tab-view-pills .p-tabview .p-tabview-nav li:not(.p-highlight):not(.p-disabled):hover .p-tabview-nav-link {
+  background: var(--bg-hover, #fef7f2);
+  border: 2px solid rgba(249, 115, 22, 0.6);
+  color: var(--text-primary, #0a0a0a);
+}
+
+/* Pills variant hover styles - Black theme */
+[data-theme="black"] .prime-tab-view-pills .p-tabview .p-tabview-nav li:not(.p-highlight):not(.p-disabled):hover .p-tabview-nav-link {
+  border: 2px solid rgba(0, 0, 0, 0.6);
+}
+
+/* Pills variant hover styles - Purple theme */
+[data-theme="purple"] .prime-tab-view-pills .p-tabview .p-tabview-nav li:not(.p-highlight):not(.p-disabled):hover .p-tabview-nav-link {
+  border: 2px solid rgba(95, 34, 217, 0.6);
+}
+
+.prime-tab-view-minimal .p-tabview .p-tabview-nav {
+  border: none;
+  background: transparent;
+}
+
+.prime-tab-view-minimal .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  border: none;
+  background: transparent;
+  padding: 0.5rem 1rem;
+  font-weight: 400;
+}
+
+.prime-tab-view-minimal .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  border-bottom: 3px solid #f97316;
+  background: transparent;
+  color: #f97316;
+  font-weight: 500;
+}
+
+/* Minimal variant selected state - Black theme */
+[data-theme="black"] .prime-tab-view-minimal .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  border-bottom: 3px solid #000000;
+  color: #000000;
+}
+
+/* Minimal variant selected state - Purple theme */
+[data-theme="purple"] .prime-tab-view-minimal .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  border-bottom-color: #5F22D9;
+  color: #5F22D9;
+}
+
+.prime-tab-view-minimal .p-tabview .p-tabview-nav li:not(.p-highlight):not(.p-disabled):hover .p-tabview-nav-link {
+  background: transparent;
+  border: none;
+  color: var(--text-primary, #0a0a0a);
+  border-bottom: 3px solid rgba(249, 115, 22, 0.6);
+}
+
+/* Minimal variant hover styles - Black theme */
+[data-theme="black"] .prime-tab-view-minimal .p-tabview .p-tabview-nav li:not(.p-highlight):not(.p-disabled):hover .p-tabview-nav-link {
+  border-bottom: 3px solid rgba(0, 0, 0, 0.6);
+  color: #000000;
+}
+
+/* Minimal variant hover styles - Purple theme */
+[data-theme="purple"] .prime-tab-view-minimal .p-tabview .p-tabview-nav li:not(.p-highlight):not(.p-disabled):hover .p-tabview-nav-link {
+  border-bottom-color: rgba(95, 34, 217, 0.6);
+  color: #5F22D9;
+}
+
+.ag-theme-alpine .ag-cell button svg,
+.ag-theme-alpine .ag-cell button:hover svg,
+.ag-theme-alpine .ag-cell button:focus svg,
+.ag-theme-alpine .ag-cell button:active svg {
+  color: black !important;
+}
